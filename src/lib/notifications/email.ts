@@ -1,13 +1,16 @@
-import type { SubmissionInput } from "@/lib/validation/schemas";
+import type { z } from "zod";
+import type { submissionSchema } from "@/lib/validation/schemas";
+
+type SubmissionInput = z.infer<typeof submissionSchema>;
 
 function formatSubmissionEmail(data: SubmissionInput): {
   subject: string;
   text: string;
 } {
   const typeLabel =
-    data.requestType === "add_library"
+    data.type === "submission"
       ? "New Library Add Request"
-      : data.requestType === "update_library"
+      : data.type === "owner_update"
         ? "Library Owner Update Request"
         : "Library Owner Removal Request";
 
@@ -17,11 +20,11 @@ function formatSubmissionEmail(data: SubmissionInput): {
     "",
     `Library: ${data.libraryName}`,
     `Website: ${data.websiteUrl}`,
+    data.targetLibrarySlug ? `Target Slug: ${data.targetLibrarySlug}` : null,
     data.categories?.length
       ? `Categories: ${data.categories.join(", ")}`
       : null,
-    data.pricing ? `Pricing: ${data.pricing}` : null,
-    data.shortSummary ? `Summary: ${data.shortSummary}` : null,
+    data.description ? `Description: ${data.description}` : null,
     "",
     `Submitted By: ${data.submitterName || "Anonymous"} (${data.relationship})`,
     `Contact Email: ${data.submitterEmail}`,
