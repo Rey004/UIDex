@@ -24,8 +24,15 @@ import { LibraryCard } from "@/components/library/LibraryCard";
 import { LibraryDetailActions } from "@/components/library/LibraryDetailActions";
 
 export async function generateStaticParams() {
-  const slugs = await getAllPublishedSlugs();
-  return slugs.map((slug) => ({ slug }));
+  if (!process.env.MONGODB_URI) {
+    return [];
+  }
+  try {
+    const slugs = await getAllPublishedSlugs();
+    return slugs.map((slug) => ({ slug }));
+  } catch {
+    return [];
+  }
 }
 
 async function getCachedLibrary(slug: string) {
