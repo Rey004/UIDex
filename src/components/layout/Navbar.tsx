@@ -40,7 +40,7 @@ export function Navbar() {
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 12);
+      setScrolled(window.scrollY > 24);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -97,11 +97,13 @@ export function Navbar() {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-40 bg-transparent">
-        {/* Smoothly fading glassmorphic backdrop layer on scroll */}
+        {/* Smoothly fading glassmorphic backdrop layer only after scrolling past hero top */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-[84px] bg-gradient-to-b from-white/35 via-white/15 to-transparent backdrop-blur-md backdrop-saturate-150 [mask-image:linear-gradient(to_bottom,black_60%,transparent_100%)] transition-opacity duration-300 ${
-            scrolled && !mobileOpen ? "opacity-100" : "opacity-0"
+          className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-[84px] [mask-image:linear-gradient(to_bottom,black_60%,transparent_100%)] transition-all duration-300 ${
+            scrolled && !mobileOpen
+              ? "bg-gradient-to-b from-white/35 via-white/15 to-transparent opacity-100 backdrop-blur-md backdrop-saturate-150"
+              : "bg-transparent opacity-0"
           }`}
         />
         <div className="relative z-20 mx-auto flex h-[70px] max-w-6xl items-center justify-between px-4 sm:px-6">

@@ -1,6 +1,5 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { UIDEX_ICON_DATA_URL } from "@/lib/og/uidex-icon-data";
 
 export const META_IMAGE_SIZE = {
   width: 1200,
@@ -83,9 +82,6 @@ const FEATURE_PILLS = [
 ];
 
 export async function renderUidexMetaImage(): Promise<ImageResponse> {
-  const iconBuffer = await readFile(join(process.cwd(), "src/app/icon.png"));
-  const iconDataUrl = `data:image/png;base64,${iconBuffer.toString("base64")}`;
-
   return new ImageResponse(
     (
       <div
@@ -155,7 +151,7 @@ export async function renderUidexMetaImage(): Promise<ImageResponse> {
           <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={iconDataUrl}
+              src={UIDEX_ICON_DATA_URL}
               alt="uidex logo"
               width={56}
               height={56}

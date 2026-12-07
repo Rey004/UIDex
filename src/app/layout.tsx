@@ -29,8 +29,18 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const rawEnvUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+const vercelProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : null;
+const vercelPreviewUrl = process.env.VERCEL_URL
+  ? `https://${process.env.VERCEL_URL}`
+  : null;
+
 const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  rawEnvUrl && !rawEnvUrl.includes("localhost")
+    ? rawEnvUrl
+    : vercelProdUrl || vercelPreviewUrl || rawEnvUrl || "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
