@@ -1,5 +1,6 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import { queryLibraries } from "@/lib/db/libraries";
 import { ExploreClient } from "@/components/explore/ExploreClient";
 
@@ -8,6 +9,22 @@ export const metadata: Metadata = {
   description:
     "Browse and filter UI component libraries, design systems, animation engines, and icon sets by framework, styling, and pricing.",
 };
+
+async function getCachedExploreLibraries(params: {
+  q: string;
+  category: string;
+  framework: string;
+  styling: string;
+  pricing: string;
+  sort: "recent" | "popular" | "alpha";
+  page: number;
+  limit: number;
+}) {
+  "use cache";
+  cacheTag("libraries");
+  cacheLife("minutes");
+  return queryLibraries(params);
+}
 
 async function ExploreResults({
   searchParams,
@@ -32,7 +49,7 @@ async function ExploreResults({
       : "recent";
   const page = Number.parseInt(str("page", "1"), 10) || 1;
 
-  const data = await queryLibraries({
+  const data = await getCachedExploreLibraries({
     q,
     category,
     framework,

@@ -25,13 +25,15 @@ import { LibraryDetailActions } from "@/components/library/LibraryDetailActions"
 
 export async function generateStaticParams() {
   if (!process.env.MONGODB_URI) {
-    return [];
+    return [{ slug: "shadcn-ui" }];
   }
   try {
     const slugs = await getAllPublishedSlugs();
-    return slugs.map((slug) => ({ slug }));
+    return slugs.length > 0
+      ? slugs.map((slug) => ({ slug }))
+      : [{ slug: "shadcn-ui" }];
   } catch {
-    return [];
+    return [{ slug: "shadcn-ui" }];
   }
 }
 
@@ -39,6 +41,7 @@ async function getCachedLibrary(slug: string) {
   "use cache";
   cacheTag("libraries");
   cacheLife("minutes");
+  if (!process.env.MONGODB_URI) return null;
   return getLibraryBySlug(slug);
 }
 
@@ -46,6 +49,7 @@ async function getCachedSimilar(slug: string) {
   "use cache";
   cacheTag("libraries");
   cacheLife("minutes");
+  if (!process.env.MONGODB_URI) return [];
   const lib = await getLibraryBySlug(slug);
   if (!lib) return [];
   return getSimilarLibraries(lib, 3);
