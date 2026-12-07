@@ -30,7 +30,7 @@ async function HomepageContent() {
   return (
     <>
       {/* Hero Section */}
-      <section className="bg-atlas-grid relative flex min-h-[95svh] flex-col overflow-hidden pt-20 pb-0 sm:block sm:min-h-0 sm:pt-40 sm:pb-0">
+      <section className="bg-atlas-grid relative flex min-h-[95svh] flex-col overflow-hidden pt-32 pb-0 sm:pt-36 md:block md:min-h-0 md:pt-40 md:pb-0">
         {/* Edge-anchored blue ambient glows matching globe rim */}
         <div
           aria-hidden="true"
@@ -41,8 +41,8 @@ async function HomepageContent() {
           className="pointer-events-none absolute top-0 right-0 z-0 h-full w-[320px] bg-[radial-gradient(ellipse_at_100%_54%,rgba(59,130,246,0.3)_0%,rgba(147,197,253,0.2)_40%,transparent_75%)] blur-xl sm:w-[440px]"
         />
         <HeroSideHalftone />
-        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between px-4 sm:block sm:px-6">
-          <div className="my-auto pt-2 pb-2 sm:my-0 sm:pt-0 sm:pb-0">
+        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between px-4 md:block md:px-6">
+          <div className="my-auto pt-4 pb-2 md:my-0 md:pt-0 md:pb-0">
             <div className="mx-auto max-w-3xl text-center">
               <h1 className="font-pixel block text-[42px] leading-[1.06] tracking-tight text-slate-950 sm:text-6xl md:text-[66px]">
                 Every UI library,
@@ -277,16 +277,18 @@ async function HomepageContent() {
 
 function HomepageSkeleton() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-      <div className="mx-auto h-10 w-72 animate-pulse rounded-xl bg-slate-200/70" />
-      <div className="mx-auto mt-6 h-24 max-w-2xl animate-pulse rounded-2xl bg-slate-200/60" />
-      <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div
-            key={i}
-            className="h-72 animate-pulse rounded-2xl border border-slate-200 bg-white"
-          />
-        ))}
+    <div className="bg-atlas-grid min-h-[95svh] px-4 pt-32 pb-16 sm:px-6 md:min-h-0 md:pt-40">
+      <div className="mx-auto max-w-6xl">
+        <div className="mx-auto h-10 w-72 animate-pulse rounded-xl bg-slate-200/70" />
+        <div className="mx-auto mt-6 h-24 max-w-2xl animate-pulse rounded-2xl bg-slate-200/60" />
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div
+              key={i}
+              className="h-72 animate-pulse rounded-2xl border border-slate-200 bg-white"
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

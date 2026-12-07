@@ -44,7 +44,8 @@ export function HeroSearchBar() {
         />
         <input
           ref={inputRef}
-          type="text"
+          type="search"
+          enterKeyHint="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -54,7 +55,7 @@ export function HeroSearchBar() {
             }
           }}
           placeholder="Search libraries, frameworks, styling, or icons..."
-          className="w-full bg-transparent text-base text-slate-900 placeholder:text-slate-400 focus:outline-none sm:text-[17px]"
+          className="w-full bg-transparent text-base text-slate-900 placeholder:text-slate-400 focus:outline-none sm:text-[17px] [&::-webkit-search-cancel-button]:hidden"
         />
         <button
           type="submit"

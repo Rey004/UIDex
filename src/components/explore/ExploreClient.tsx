@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState, useTransition } from "react";
+import React, { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Search,
@@ -59,6 +59,8 @@ export function ExploreClient({
     Number.parseInt(searchParams.get("page") ?? String(initialPage), 10) || 1;
 
   const [qInput, setQInput] = useState(qParam);
+  const [prevQParam, setPrevQParam] = useState(qParam);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [items, setItems] = useState<LibraryRecord[]>(initialItems);
   const [total, setTotal] = useState(initialTotal);
   const [currentPage, setCurrentPage] = useState(initialPage);
@@ -66,6 +68,11 @@ export function ExploreClient({
   const [loadingMore, setLoadingMore] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
+
+  if (qParam !== prevQParam) {
+    setPrevQParam(qParam);
+    setQInput(qParam);
+  }
 
   const queryKey = searchParams.toString();
 
@@ -160,15 +167,35 @@ export function ExploreClient({
     [qParam, category, framework, styling, pricing, sort, router]
   );
 
-  useEffect(() => {
-    if (qInput === qParam) return;
-    const timer = setTimeout(() => {
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setQInput(value);
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      debounceRef.current = setTimeout(() => {
+        applyParams({ q: value, page: 1 });
+      }, 240);
+    },
+    [applyParams]
+  );
+
+  const handleSearchSubmit = useCallback(
+    (e?: React.FormEvent) => {
+      e?.preventDefault();
+      if (debounceRef.current) clearTimeout(debounceRef.current);
       applyParams({ q: qInput, page: 1 });
-    }, 280);
-    return () => clearTimeout(timer);
-  }, [qInput, qParam, applyParams]);
+      setMobileControlsOpen(false);
+    },
+    [applyParams, qInput]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, []);
 
   const resetAll = () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
     setQInput("");
     startTransition(() => {
       router.replace("/explore", { scroll: false });
@@ -203,33 +230,35 @@ export function ExploreClient({
         >
           Search
         </label>
-        <div className="relative mt-1.5">
+        <form onSubmit={handleSearchSubmit} className="relative mt-1.5">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
             aria-hidden="true"
           />
           <input
             id={`${idPrefix}-search`}
-            type="text"
+            type="search"
+            enterKeyHint="search"
             value={qInput}
-            onChange={(e) => setQInput(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Name, tag, feature..."
-            className="w-full rounded-xl border border-slate-200 bg-[#FAFBFD] py-2 pr-8 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-[#FAFBFD] py-2 pr-8 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {qInput && (
             <button
               type="button"
               aria-label="Clear search"
               onClick={() => {
+                if (debounceRef.current) clearTimeout(debounceRef.current);
                 setQInput("");
-                applyParams({ q: "" });
+                applyParams({ q: "", page: 1 });
               }}
               className="absolute top-1/2 right-2.5 -translate-y-1/2 text-slate-400 hover:text-slate-700"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           )}
-        </div>
+        </form>
       </div>
 
       {/* Sort */}
@@ -394,6 +423,41 @@ export function ExploreClient({
             {items.length} / {total} {total === 1 ? "library" : "libraries"}
           </span>
         </div>
+
+        {/* Mobile Search Pill directly synced with Controls popup */}
+        <form
+          onSubmit={handleSearchSubmit}
+          role="search"
+          aria-label="Search directory libraries"
+          className="relative mt-2 w-full max-w-md lg:hidden"
+        >
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            enterKeyHint="search"
+            value={qInput}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            placeholder="Search libraries, frameworks, styling..."
+            className="w-full rounded-full border border-slate-200/95 bg-white py-2.5 pr-9 pl-10 text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 focus:border-blue-400 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          />
+          {qInput && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => {
+                if (debounceRef.current) clearTimeout(debounceRef.current);
+                setQInput("");
+                applyParams({ q: "", page: 1 });
+              }}
+              className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:text-slate-700"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </form>
       </div>
 
       {/* Main Layout: Smoothly Collapsible Sticky Desktop Sidebar + Results Grid */}
