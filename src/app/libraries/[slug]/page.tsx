@@ -17,7 +17,7 @@ import {
   getLibraryBySlug,
   getSimilarLibraries,
 } from "@/lib/db/libraries";
-import { getCategoryMeta, getPricingLabel } from "@/lib/types/library";
+import { getCategoryMeta, getPricingLabel } from "@/lib/types/library"; 
 import { LibraryCover } from "@/components/library/LibraryCover";
 import { LibraryLogoBadge } from "@/components/library/LibraryLogoBadge";
 import { LibraryCard } from "@/components/library/LibraryCard";
@@ -42,7 +42,11 @@ async function getCachedLibrary(slug: string) {
   cacheTag("libraries");
   cacheLife("minutes");
   if (!process.env.MONGODB_URI) return null;
-  return getLibraryBySlug(slug);
+  try {
+    return await getLibraryBySlug(slug);
+  } catch {
+    return null;
+  }
 }
 
 async function getCachedSimilar(slug: string) {
@@ -50,9 +54,13 @@ async function getCachedSimilar(slug: string) {
   cacheTag("libraries");
   cacheLife("minutes");
   if (!process.env.MONGODB_URI) return [];
-  const lib = await getLibraryBySlug(slug);
-  if (!lib) return [];
-  return getSimilarLibraries(lib, 3);
+  try {
+    const lib = await getLibraryBySlug(slug);
+    if (!lib) return [];
+    return await getSimilarLibraries(lib, 3);
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({

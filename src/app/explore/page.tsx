@@ -23,7 +23,14 @@ async function getCachedExploreLibraries(params: {
   "use cache";
   cacheTag("libraries");
   cacheLife("minutes");
-  return queryLibraries(params);
+  if (!process.env.MONGODB_URI) {
+    return { items: [], total: 0, page: 1, totalPages: 1 };
+  }
+  try {
+    return await queryLibraries(params);
+  } catch {
+    return { items: [], total: 0, page: 1, totalPages: 1 };
+  }
 }
 
 async function ExploreResults({

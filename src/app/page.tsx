@@ -13,7 +13,14 @@ async function getCachedHomepageData() {
   "use cache";
   cacheTag("libraries");
   cacheLife("minutes");
-  return getHomepageDiscoveryData();
+  if (!process.env.MONGODB_URI) {
+    return { underrated: [], popular: [], recent: [], categories: [], totalCount: 0 };
+  }
+  try {
+    return await getHomepageDiscoveryData();
+  } catch {
+    return { underrated: [], popular: [], recent: [], categories: [], totalCount: 0 };
+  }
 }
 
 async function HomepageContent() {

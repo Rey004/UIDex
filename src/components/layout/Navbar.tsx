@@ -171,7 +171,7 @@ export function Navbar() {
         <div className="flex items-center gap-2.5">
           <ScrollGlobeProgress />
           <a
-            href="https://github.com"
+            href="https://github.com/Rey004/UIDex"
             target="_blank"
             rel="noopener noreferrer"
             className="hidden items-center gap-2 rounded-xl border border-slate-800 bg-[#0B1220] px-3.5 py-2 text-sm font-medium text-white shadow-xs transition-all hover:border-blue-500/70 hover:bg-slate-900 md:inline-flex"
@@ -368,7 +368,7 @@ export function Navbar() {
             </Link>
 
             <a
-              href="https://github.com"
+              href="https://github.com/Rey004/UIDex"
               target="_blank"
               rel="noopener noreferrer"
               tabIndex={mobileOpen ? 0 : -1}

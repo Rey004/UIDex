@@ -174,16 +174,25 @@ export async function queryLibraries(params: LibraryQueryParams) {
   const col = await getCollection<LibraryMongoDoc>("libraries");
   const filter: Filter<LibraryMongoDoc> = { status: "published" };
 
-  if (params.q && params.q.trim()) {
-    const regex = new RegExp(escapeRegex(params.q.trim()), "i");
-    filter.$or = [
-      { name: regex },
-      { tagline: regex },
-      { description: regex },
-      { frameworks: regex },
-      { styling: regex },
-      { categories: regex },
-    ];
+  const rawQ = params.q?.trim() ?? "";
+  const tokens = rawQ ? rawQ.split(/\s+/).filter(Boolean) : [];
+
+  if (tokens.length > 0) {
+    filter.$and = tokens.map((token) => {
+      const regex = new RegExp(escapeRegex(token), "i");
+      return {
+        $or: [
+          { name: regex },
+          { slug: regex },
+          { tagline: regex },
+          { description: regex },
+          { frameworks: regex },
+          { styling: regex },
+          { categories: regex },
+          { highlights: regex },
+        ],
+      };
+    });
   }
 
   if (params.category && params.category !== "all") {
@@ -216,6 +225,55 @@ export async function queryLibraries(params: LibraryQueryParams) {
   const page = Math.max(1, params.page ?? 1);
   const limit = Math.min(48, Math.max(1, params.limit ?? 24));
   const skip = (page - 1) * limit;
+
+  // When searching with default sort, rank all matching docs by relevance
+  if (rawQ && (!params.sort || params.sort === "recent")) {
+    const allMatches = await col.find(filter).toArray();
+    const qLower = rawQ.toLowerCase();
+
+    const scoreDoc = (doc: LibraryMongoDoc): number => {
+      const name = doc.name.toLowerCase();
+      const slug = doc.slug.toLowerCase();
+      const tagline = (doc.tagline ?? "").toLowerCase();
+      const desc = (doc.description ?? "").toLowerCase();
+      const tags = [
+        ...(doc.frameworks ?? []),
+        ...(doc.styling ?? []),
+        ...(doc.categories ?? []),
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      let score = 0;
+      if (name === qLower || slug === qLower) score += 1000;
+      else if (name.startsWith(qLower)) score += 500;
+      else if (name.includes(qLower)) score += 250;
+
+      if (tokens.every((t) => name.includes(t.toLowerCase()))) score += 150;
+      if (tagline.includes(qLower)) score += 80;
+      if (tags.includes(qLower)) score += 60;
+      if (desc.includes(qLower)) score += 20;
+      return score;
+    };
+
+    allMatches.sort((a, b) => {
+      const diff = scoreDoc(b) - scoreDoc(a);
+      if (diff !== 0) return diff;
+      const popDiff = (b.popularityScore ?? 0) - (a.popularityScore ?? 0);
+      if (popDiff !== 0) return popDiff;
+      return b.createdAt.getTime() - a.createdAt.getTime();
+    });
+
+    const total = allMatches.length;
+    const paged = allMatches.slice(skip, skip + limit);
+    return {
+      items: paged.map(serializeLibrary),
+      total,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    };
+  }
 
   const [docs, total] = await Promise.all([
     col.find(filter).sort(sortSpec).skip(skip).limit(limit).toArray(),

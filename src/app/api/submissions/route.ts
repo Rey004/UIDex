@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSubmission } from "@/lib/db/libraries";
+import { sendSubmissionEmailNotification } from "@/lib/notifications/email";
 import { submissionSchema } from "@/lib/validation/schemas";
 
 export async function POST(request: Request) {
@@ -17,6 +18,7 @@ export async function POST(request: Request) {
     }
 
     const created = await createSubmission(parsed.data);
+    await sendSubmissionEmailNotification(parsed.data);
     return NextResponse.json({ submission: created }, { status: 201 });
   } catch (err) {
     console.error("POST /api/submissions error:", err);

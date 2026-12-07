@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Mail, MessageSquare, Shield } from "lucide-react";
+import { MessageSquare, Shield } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -49,14 +49,17 @@ export default function ContactPage() {
         </Link>
       </div>
 
-      <div className="mt-6 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-700">
-        <Mail className="h-5 w-5 shrink-0 text-blue-600" />
-        <div>
-          Direct editorial inquiries:{" "}
-          <span className="font-mono text-xs text-slate-900">
-            curators@uidex.directory
-          </span>
-        </div>
+      <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-700">
+        All library additions, metadata corrections, and owner removal requests
+        are routed directly to the uidex team through the{" "}
+        <Link href="/submit" className="font-medium text-blue-600 hover:underline">
+          Submit a Library
+        </Link>{" "}
+        or{" "}
+        <Link href="/owners" className="font-medium text-blue-600 hover:underline">
+          Owner Support
+        </Link>{" "}
+        forms above.
       </div>
     </div>
   );
