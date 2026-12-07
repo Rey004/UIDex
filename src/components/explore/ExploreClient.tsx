@@ -429,10 +429,10 @@ export function ExploreClient({
           onSubmit={handleSearchSubmit}
           role="search"
           aria-label="Search directory libraries"
-          className="relative mt-2 w-full max-w-md lg:hidden"
+          className="relative mt-2 w-full max-w-sm lg:hidden"
         >
           <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
             aria-hidden="true"
           />
           <input
@@ -441,7 +441,7 @@ export function ExploreClient({
             value={qInput}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Search libraries, frameworks, styling..."
-            className="w-full rounded-full border border-slate-200/95 bg-white py-2.5 pr-9 pl-10 text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 focus:border-blue-400 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="w-full rounded-full border border-slate-200/95 bg-white py-1.5 pr-8 pl-8.5 text-xs text-slate-900 shadow-2xs placeholder:text-slate-400 focus:border-blue-400 focus:outline-none sm:text-sm [&::-webkit-search-cancel-button]:hidden"
           />
           {qInput && (
             <button
