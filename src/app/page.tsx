@@ -1,69 +1,294 @@
-import Image from "next/image";
+import React, { Suspense } from "react";
+import Link from "next/link";
+import { cacheLife, cacheTag } from "next/cache";
+import { ArrowRight, Flame, Gem, Clock } from "lucide-react";
+import { getHomepageDiscoveryData } from "@/lib/db/libraries";
+import { HeroSearchBar } from "@/components/home/HeroSearchBar";
+import { DigitalPlanet } from "@/components/home/DigitalPlanet";
+import { HeroSideHalftone } from "@/components/home/HeroSideHalftone";
+import { MobileLibrarySwiper } from "@/components/home/MobileLibrarySwiper";
+import { RecentlyViewedStrip } from "@/components/library/RecentlyViewedStrip";
 
-export default function Home() {
+async function getCachedHomepageData() {
+  "use cache";
+  cacheTag("libraries");
+  cacheLife("minutes");
+  return getHomepageDiscoveryData();
+}
+
+async function HomepageContent() {
+  const { underrated, popular, recent, categories, totalCount } =
+    await getCachedHomepageData();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <>
+      {/* Hero Section */}
+      <section className="bg-atlas-grid relative flex min-h-[95svh] flex-col overflow-hidden pt-28 pb-0 sm:block sm:min-h-0 sm:pt-40 sm:pb-0">
+        {/* Edge-anchored blue ambient glows matching globe rim */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 z-0 h-full w-[320px] bg-[radial-gradient(ellipse_at_0%_22%,rgba(59,130,246,0.3)_0%,rgba(147,197,253,0.2)_40%,transparent_75%)] blur-xl sm:w-[440px]"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-0 z-0 h-full w-[320px] bg-[radial-gradient(ellipse_at_100%_54%,rgba(59,130,246,0.3)_0%,rgba(147,197,253,0.2)_40%,transparent_75%)] blur-xl sm:w-[440px]"
+        />
+        <HeroSideHalftone />
+        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between px-4 sm:block sm:px-6">
+          <div className="my-auto pt-4 pb-2 sm:my-0 sm:pt-0 sm:pb-0">
+            <div className="mx-auto max-w-3xl text-center">
+              <h1 className="font-pixel block text-[42px] leading-[1.06] tracking-tight text-slate-950 sm:text-6xl md:text-[66px]">
+                Every UI library,
+                <span
+                  aria-hidden="true"
+                  className="ml-2 inline-flex align-top"
+                >
+                  <span className="inline-block h-2 w-2 rounded-[2px] bg-blue-600" />
+                  <span className="mt-2 -ml-0.5 inline-block h-1.5 w-1.5 rounded-[2px] bg-slate-900" />
+                </span>
+                <br />
+                <span className="text-blue-600">indexed in one place</span>
+              </h1>
+
+              <p className="mx-auto mt-3.5 max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base">
+                Browse curated component kits, headless primitives, motion
+                engines, and icon systems built for modern teams.
+              </p>
+            </div>
+
+            <div className="mt-7">
+              <HeroSearchBar />
+            </div>
+          </div>
+
+          {/* Signature Digital Planet Visual */}
+          <DigitalPlanet totalCount={totalCount} />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* Browsable Categories */}
+      <section className="py-12">
+        <div className="mx-auto mb-6 flex max-w-6xl flex-col items-center justify-center gap-2 px-4 text-center sm:px-6">
+          <span className="font-mono text-xs font-medium tracking-wider text-blue-600 uppercase">
+            Browse by Discipline
+          </span>
+          <h2 className="font-pixel text-2xl text-slate-950 sm:text-3xl">
+            Explore Categories
+          </h2>
         </div>
-      </main>
+
+        <div className="relative w-full overflow-hidden py-4">
+          <div className="animate-marquee flex w-max gap-16">
+            {[...categories, ...categories].map((cat, idx) => {
+              const isBlue = idx % 2 === 1;
+              const zigzag =
+                idx % 2 === 0 ? "-translate-y-1.5" : "translate-y-1.5";
+              return (
+                <Link
+                  key={`${cat.slug}-${idx}`}
+                  href={`/explore?category=${cat.slug}`}
+                  className={`group relative flex w-[178px] shrink-0 items-center gap-2.5 rounded-xl border px-3.5 py-2 transition-all duration-300 ease-out hover:z-10 hover:scale-[1.04] ${zigzag} ${
+                    isBlue
+                      ? "border-[#0B1220] bg-blue-600 text-white shadow-[3px_3px_0_0_rgba(11,18,32,0.85)] hover:bg-blue-700"
+                      : "border-blue-500/90 bg-[#0B1220] text-white shadow-[3px_3px_0_0_rgba(37,99,235,0.85)] hover:border-blue-400"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute -top-1 -right-1 h-1.5 w-1.5 rounded-[1px] ${
+                      isBlue ? "bg-slate-950" : "bg-blue-500"
+                    }`}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`font-mono text-base leading-none transition-transform duration-300 group-hover:scale-110 ${
+                      isBlue ? "text-white" : "text-blue-400"
+                    }`}
+                  >
+                    {cat.symbol}
+                  </span>
+                  <h3 className="font-pixel truncate text-xs tracking-wide text-white">
+                    {cat.label}
+                  </h3>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Underrated Libraries */}
+      {underrated.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <div className="mb-5 flex items-end justify-between gap-3 sm:mb-6">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-blue-600">
+                <Gem className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-pixel text-xl text-slate-950 sm:text-3xl">
+                  Underrated Libraries
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Hidden gems and rising toolkits worth exploring
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/explore"
+              className="inline-flex shrink-0 items-center gap-1 text-xs font-medium whitespace-nowrap text-blue-600 hover:text-blue-700 sm:text-sm"
+            >
+              <span>Explore all</span>
+              <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <MobileLibrarySwiper
+            libraries={underrated}
+            label="Underrated Libraries"
+          />
+        </section>
+      )}
+
+      {/* Popular Resources */}
+      {popular.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+          <div className="mb-5 flex items-end justify-between gap-3 sm:mb-6">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-blue-600">
+                <Flame className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-pixel text-xl text-slate-950 sm:text-3xl">
+                  Popular Resources
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Ranked by real developer visits and bookmark saves
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/explore?sort=popular"
+              className="inline-flex shrink-0 items-center gap-1 text-xs font-medium whitespace-nowrap text-blue-600 hover:text-blue-700 sm:text-sm"
+            >
+              <span>Most popular</span>
+              <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <MobileLibrarySwiper
+            libraries={popular}
+            label="Popular Resources"
+          />
+        </section>
+      )}
+
+      {/* Recently Added */}
+      {recent.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+          <div className="mb-5 flex items-end justify-between gap-3 sm:mb-6">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-blue-600">
+                <Clock className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-pixel text-xl text-slate-950 sm:text-3xl">
+                  Recently Added
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Freshly curated libraries added to the directory
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/explore?sort=recent"
+              className="inline-flex shrink-0 items-center gap-1 text-xs font-medium whitespace-nowrap text-blue-600 hover:text-blue-700 sm:text-sm"
+            >
+              <span>Latest additions</span>
+              <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <MobileLibrarySwiper
+            libraries={recent}
+            label="Recently Added"
+          />
+        </section>
+      )}
+
+      {/* Locally Stored Recently Viewed */}
+      <RecentlyViewedStrip />
+
+      {/* Dark-Theme Creative Bottom Callout */}
+      <section className="mx-auto max-w-6xl px-4 pt-4 pb-16 sm:px-6">
+        <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-3xl border border-slate-800 bg-[#0B1220] bg-[linear-gradient(to_right,rgba(59,130,246,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(59,130,246,0.08)_1px,transparent_1px)] bg-[size:22px_22px] p-7 shadow-[0_20px_50px_-20px_rgba(11,18,32,0.55)] sm:flex-row sm:items-center sm:p-10">
+          {/* Subtle cobalt ambient glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.38)_0%,transparent_70%)] blur-2xl"
+          />
+
+          {/* Creative pixel accents */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-5 right-8 h-2.5 w-2.5 rounded-[2px] bg-blue-500"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-9 right-14 h-2 w-2 rounded-[1px] bg-white/25"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-5 left-8 h-2 w-2 rounded-[1px] bg-blue-400/50"
+          />
+
+          <div className="relative z-10">
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-blue-400 uppercase">
+              <span className="h-1.5 w-1.5 rounded-[1px] bg-blue-400" />
+              Open Curation
+            </span>
+            <h2 className="font-pixel mt-2 text-2xl text-white sm:text-3xl">
+              Know a UI library worth indexing?
+            </h2>
+            <p className="mt-2 max-w-xl text-sm text-slate-300">
+              Creators and developers can suggest component kits, design
+              systems, or icon packs for manual review and inclusion.
+            </p>
+          </div>
+          <Link
+            href="/submit"
+            className="relative z-10 inline-flex shrink-0 items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_-4px_rgba(37,99,235,0.55)] transition-all hover:-translate-y-0.5 hover:bg-blue-500"
+          >
+            <span>Submit a Library</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function HomepageSkeleton() {
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <div className="mx-auto h-10 w-72 animate-pulse rounded-xl bg-slate-200/70" />
+      <div className="mx-auto mt-6 h-24 max-w-2xl animate-pulse rounded-2xl bg-slate-200/60" />
+      <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div
+            key={i}
+            className="h-72 animate-pulse rounded-2xl border border-slate-200 bg-white"
+          />
+        ))}
+      </div>
     </div>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={<HomepageSkeleton />}>
+      <HomepageContent />
+    </Suspense>
   );
 }
