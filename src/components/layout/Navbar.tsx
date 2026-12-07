@@ -97,10 +97,10 @@ export function Navbar() {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-40">
-        {/* Smoothly fading glassmorphic backdrop layer on scroll */}
+        {/* Smoothly fading glassmorphic backdrop layer on desktop scroll; keep mobile navbar transparent */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-[84px] bg-gradient-to-b from-white/35 via-white/15 to-transparent backdrop-blur-md backdrop-saturate-150 [mask-image:linear-gradient(to_bottom,black_60%,transparent_100%)] transition-opacity duration-300 ${
+          className={`pointer-events-none absolute inset-x-0 top-0 z-10 hidden h-[84px] bg-gradient-to-b from-white/35 via-white/15 to-transparent backdrop-blur-md backdrop-saturate-150 [mask-image:linear-gradient(to_bottom,black_60%,transparent_100%)] transition-opacity duration-300 md:block ${
             scrolled || mobileOpen ? "opacity-100" : "opacity-0"
           }`}
         />

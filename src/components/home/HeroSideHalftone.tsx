@@ -46,10 +46,11 @@ export function HeroSideHalftone() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       dots = [];
-      if (width < 768) return;
-
-      const step = 7; // High-density outer margin grid
-      const sideBandWidth = Math.min(width * 0.36, 480);
+      const isMobile = width < 768;
+      const step = isMobile ? 9 : 7;
+      const sideBandWidth = isMobile
+        ? Math.min(width * 0.24, 96)
+        : Math.min(width * 0.36, 480);
 
       for (let x = 6; x < width; x += step) {
         const sideDist = Math.min(x, width - x);
@@ -59,14 +60,17 @@ export function HeroSideHalftone() {
         const edgeRatio = 1 - sideDist / sideBandWidth;
         const horizMask = Math.pow(edgeRatio, 1.35);
 
-        for (let y = 40; y < height - 16; y += step) {
-          const vertNorm = (y - 40) / Math.max(1, height - 56);
+        for (let y = 16; y < height - 16; y += step) {
+          const vertNorm = (y - 16) / Math.max(1, height - 32);
           const vertMask = Math.pow(Math.sin(vertNorm * Math.PI), 0.75);
           const mask = horizMask * vertMask;
           if (mask < 0.04) continue;
 
           // Progressive thinning: dense pack near outer edges, sparse near center/globe
-          const keepThreshold = Math.min(1, horizMask * 1.45 + 0.08);
+          const keepThreshold = Math.min(
+            1,
+            horizMask * (isMobile ? 1.05 : 1.45) + 0.08
+          );
           if (pseudoRandom(x, y) > keepThreshold) continue;
 
           const wave =

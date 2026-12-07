@@ -30,7 +30,7 @@ async function HomepageContent() {
   return (
     <>
       {/* Hero Section */}
-      <section className="bg-atlas-grid relative flex min-h-[95svh] flex-col overflow-hidden pt-28 pb-0 sm:block sm:min-h-0 sm:pt-40 sm:pb-0">
+      <section className="bg-atlas-grid relative flex min-h-[95svh] flex-col overflow-hidden pt-20 pb-0 sm:block sm:min-h-0 sm:pt-40 sm:pb-0">
         {/* Edge-anchored blue ambient glows matching globe rim */}
         <div
           aria-hidden="true"
@@ -42,7 +42,7 @@ async function HomepageContent() {
         />
         <HeroSideHalftone />
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between px-4 sm:block sm:px-6">
-          <div className="my-auto pt-4 pb-2 sm:my-0 sm:pt-0 sm:pb-0">
+          <div className="my-auto pt-2 pb-2 sm:my-0 sm:pt-0 sm:pb-0">
             <div className="mx-auto max-w-3xl text-center">
               <h1 className="font-pixel block text-[42px] leading-[1.06] tracking-tight text-slate-950 sm:text-6xl md:text-[66px]">
                 Every UI library,
