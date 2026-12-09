@@ -69,6 +69,13 @@ export const CATEGORIES: CategoryMeta[] = [
     description: "WebGL scenes, shaders, spatial UI, and creative canvases.",
     symbol: "◇",
   },
+  {
+    slug: "inspirations",
+    label: "UI & Portfolio Inspiration",
+    shortLabel: "Inspirations",
+    description: "Curated UI galleries, landing page patterns, motion reels, and portfolio showcases.",
+    symbol: "✧",
+  },
 ];
 
 export const FRAMEWORKS = [
@@ -109,6 +116,7 @@ export interface LibraryRecord {
   websiteUrl: string;
   normalizedUrl: string;
   docsUrl: string | null;
+  documentationUrl: string | null;
   githubUrl: string | null;
   ogImageUrl: string | null;
   twitterImageUrl: string | null;
@@ -120,6 +128,9 @@ export interface LibraryRecord {
   pricing: PricingTier;
   license: string | null;
   features: string[];
+  tags: string[];
+  verified: boolean;
+  installCommand: string | null;
   featured: boolean;
   status: LibraryStatus;
   placementTier: PlacementTier;
@@ -136,6 +147,7 @@ export interface LibraryQueryParams {
   framework?: string;
   styling?: string;
   pricing?: string;
+  tags?: string | string[];
   sort?: "recent" | "popular" | "alpha";
   page?: number;
   limit?: number;

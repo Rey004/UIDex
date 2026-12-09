@@ -1,7 +1,7 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
-import { queryLibraries } from "@/lib/db/libraries";
+import { searchPublishedLibraries } from "@/lib/services/library.service";
 import { ExploreClient } from "@/components/explore/ExploreClient";
 
 export const metadata: Metadata = {
@@ -27,7 +27,7 @@ async function getCachedExploreLibraries(params: {
     return { items: [], total: 0, page: 1, totalPages: 1 };
   }
   try {
-    return await queryLibraries(params);
+    return await searchPublishedLibraries(params);
   } catch {
     return { items: [], total: 0, page: 1, totalPages: 1 };
   }

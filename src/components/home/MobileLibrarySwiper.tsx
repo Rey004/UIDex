@@ -3,17 +3,25 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { LibraryRecord } from "@/lib/types/library";
+import type { DesignSkillRecord } from "@/lib/types/skill";
 import { LibraryCard } from "@/components/library/LibraryCard";
+import { SkillCard } from "@/components/skills/SkillCard";
 
-interface MobileLibrarySwiperProps {
-  libraries: LibraryRecord[];
+export type MixedResourceItem =
+  | { id: string; kind: "library"; library: LibraryRecord }
+  | { id: string; kind: "skill"; skill: DesignSkillRecord };
+
+interface CardSwiperProps<T extends { id: string }> {
+  items: T[];
   label: string;
+  renderCard: (item: T) => React.ReactNode;
 }
 
-export function MobileLibrarySwiper({
-  libraries,
+export function CardSwiper<T extends { id: string }>({
+  items,
   label,
-}: MobileLibrarySwiperProps) {
+  renderCard,
+}: CardSwiperProps<T>) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [cardsPerView, setCardsPerView] = useState(3);
   const [activePage, setActivePage] = useState(0);
@@ -28,7 +36,7 @@ export function MobileLibrarySwiper({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  const totalPages = Math.max(1, Math.ceil(libraries.length / cardsPerView));
+  const totalPages = Math.max(1, Math.ceil(items.length / cardsPerView));
   const safeActivePage = Math.min(activePage, totalPages - 1);
 
   const handleScroll = useCallback(() => {
@@ -82,12 +90,12 @@ export function MobileLibrarySwiper({
         aria-label={`${label} carousel`}
         className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] sm:gap-5 [&::-webkit-scrollbar]:hidden"
       >
-        {libraries.map((lib) => (
+        {items.map((item) => (
           <div
-            key={lib.id}
+            key={item.id}
             className="w-[calc((100%-12px)/2)] shrink-0 snap-start sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)]"
           >
-            <LibraryCard library={lib} compactMobile />
+            {renderCard(item)}
           </div>
         ))}
       </div>
@@ -149,5 +157,59 @@ export function MobileLibrarySwiper({
         </div>
       )}
     </div>
+  );
+}
+
+export function MobileLibrarySwiper({
+  libraries,
+  label,
+}: {
+  libraries: LibraryRecord[];
+  label: string;
+}) {
+  return (
+    <CardSwiper
+      items={libraries}
+      label={label}
+      renderCard={(lib) => <LibraryCard library={lib} compactMobile />}
+    />
+  );
+}
+
+export function MobileSkillSwiper({
+  skills,
+  label,
+}: {
+  skills: DesignSkillRecord[];
+  label: string;
+}) {
+  return (
+    <CardSwiper
+      items={skills}
+      label={label}
+      renderCard={(skill) => <SkillCard skill={skill} compactMobile />}
+    />
+  );
+}
+
+export function MobileMixedResourceSwiper({
+  items,
+  label,
+}: {
+  items: MixedResourceItem[];
+  label: string;
+}) {
+  return (
+    <CardSwiper
+      items={items}
+      label={label}
+      renderCard={(item) =>
+        item.kind === "library" ? (
+          <LibraryCard library={item.library} compactMobile />
+        ) : (
+          <SkillCard skill={item.skill} compactMobile />
+        )
+      }
+    />
   );
 }

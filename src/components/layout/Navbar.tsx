@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Bookmark, Plus, Star } from "lucide-react";
+import { ArrowUpRight, Bookmark, Coffee, Plus, Star } from "lucide-react";
 import { BrandLogoMark } from "@/components/layout/BrandLogoMark";
 import { ScrollGlobeProgress } from "@/components/layout/ScrollGlobeProgress";
 import { useUserLibrary } from "@/components/providers/UserLibraryProvider";
@@ -11,9 +11,21 @@ import { useUserLibrary } from "@/components/providers/UserLibraryProvider";
 const NAV_ITEMS = [
   {
     href: "/explore",
-    label: "Explore",
+    label: "Libraries",
     symbol: "⊞",
-    description: "Filter the full curated UI directory",
+    description: "Filter the full curated UI library directory",
+  },
+  {
+    href: "/skills",
+    label: "Design Skills",
+    symbol: "◈",
+    description: "Reusable SKILL.md packs for AI coding agents",
+  },
+  {
+    href: "/mcp",
+    label: "MCP",
+    symbol: "⇝",
+    description: "Connect Cursor, Claude & VS Code to UIDEX",
   },
   {
     href: "/bookmarks",
@@ -22,17 +34,11 @@ const NAV_ITEMS = [
     description: "Saved kits & recently viewed history",
     showCount: true,
   },
-  {
-    href: "/about",
-    label: "About",
-    symbol: "◈",
-    description: "Curation criteria & platform mission",
-  },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
-  const { bookmarks, hydrated } = useUserLibrary();
+  const { bookmarks, skillBookmarks, hydrated } = useUserLibrary();
   const [menuOpenedPath, setMenuOpenedPath] = useState<string | null>(null);
   const mobileOpen = menuOpenedPath === pathname;
   const [scrolled, setScrolled] = useState(false);
@@ -52,7 +58,7 @@ export function Navbar() {
     visible: boolean;
   }>({ left: 0, width: 0, visible: false });
 
-  const bookmarkCount = hydrated ? bookmarks.length : 0;
+  const bookmarkCount = hydrated ? bookmarks.length + skillBookmarks.length : 0;
   const activeHref =
     NAV_ITEMS.find(
       (item) =>
@@ -106,7 +112,7 @@ export function Navbar() {
               : "bg-transparent opacity-0"
           }`}
         />
-        <div className="relative z-20 mx-auto flex h-[70px] max-w-6xl items-center justify-between px-4 sm:px-6">
+        <div className="relative z-20 mx-auto flex h-[70px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Left: Brand Logo */}
         <Link
           href="/"
@@ -169,9 +175,59 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right: Scroll Globe Visualizer + Dark GitHub Star Button + Mobile Toggle */}
-        <div className="flex items-center gap-2.5">
+        {/* Right: Scroll Globe Visualizer + Mobile Coffee & Bookmark Icons + Desktop Support & GitHub Star + Mobile Toggle */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <ScrollGlobeProgress />
+          <a
+            href="https://buymeacoffee.com/revanshu"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Buy me a coffee"
+            title="Support uidex on Buy Me a Coffee"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-800 bg-[#0B1220] text-blue-400 shadow-xs transition-all duration-200 hover:border-blue-500/70 hover:bg-slate-900 hover:text-blue-300 active:scale-95 md:hidden"
+          >
+            <Coffee className="h-4 w-4" aria-hidden="true" />
+          </a>
+          <Link
+            href="/bookmarks"
+            onClick={() => setMenuOpenedPath(null)}
+            aria-label={`Saved bookmarks (${bookmarkCount})`}
+            className={`relative inline-flex h-10 w-10 items-center justify-center rounded-xl border shadow-xs transition-all duration-200 active:scale-95 md:hidden ${
+              pathname.startsWith("/bookmarks")
+                ? "border-blue-500 bg-blue-600 text-white shadow-[0_6px_16px_-4px_rgba(37,99,235,0.45)]"
+                : "border-slate-800 bg-[#0B1220] text-white hover:border-blue-500/70 hover:bg-slate-900"
+            }`}
+          >
+            <Bookmark
+              className={`h-4 w-4 ${
+                pathname.startsWith("/bookmarks") ? "fill-white" : ""
+              }`}
+              aria-hidden="true"
+            />
+            {bookmarkCount > 0 && (
+              <span
+                className={`absolute -top-1.5 -right-1.5 inline-flex min-w-[18px] items-center justify-center rounded-md px-1 py-0.5 font-mono text-[10px] leading-none font-bold shadow-xs ${
+                  pathname.startsWith("/bookmarks")
+                    ? "bg-white text-blue-700"
+                    : "bg-blue-600 text-white"
+                }`}
+              >
+                {bookmarkCount > 99 ? "99+" : bookmarkCount}
+              </span>
+            )}
+          </Link>
+          <a
+            href="https://buymeacoffee.com/revanshu"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Buy me a coffee"
+            title="Support uidex on Buy Me a Coffee"
+            className="hidden items-center gap-2 rounded-xl border border-slate-800 bg-[#0B1220] px-2.5 py-2 text-sm font-medium text-white shadow-xs transition-all hover:border-blue-500/70 hover:bg-slate-900 md:inline-flex lg:px-3"
+          >
+            <Coffee className="h-4 w-4 text-blue-400" aria-hidden="true" />
+            <span className="hidden lg:inline xl:hidden">Coffee</span>
+            <span className="hidden xl:inline">Buy me a coffee</span>
+          </a>
           <a
             href="https://github.com/Rey004/UIDex"
             target="_blank"
@@ -279,7 +335,7 @@ export function Navbar() {
           </div>
 
           <nav aria-label="Mobile" className="flex flex-col gap-3">
-            {NAV_ITEMS.map((item, idx) => {
+            {NAV_ITEMS.filter((item) => item.href !== "/bookmarks").map((item, idx) => {
               const active = activeHref === item.href;
               return (
                 <Link
@@ -370,6 +426,18 @@ export function Navbar() {
             </Link>
 
             <a
+              href="https://buymeacoffee.com/revanshu"
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={mobileOpen ? 0 : -1}
+              className="flex items-center justify-center gap-2 rounded-2xl border border-blue-200 bg-blue-50/90 px-4 py-3 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100"
+            >
+              <Coffee className="h-4 w-4 text-blue-600" aria-hidden="true" />
+              <span>Buy Me a Coffee</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+
+            <a
               href="https://github.com/Rey004/UIDex"
               target="_blank"
               rel="noopener noreferrer"
@@ -392,6 +460,17 @@ export function Navbar() {
           </div>
 
           <div className="mt-4 flex items-center justify-center gap-5 font-mono text-xs text-slate-500">
+            <Link
+              href="/about"
+              tabIndex={mobileOpen ? 0 : -1}
+              onClick={() => setMenuOpenedPath(null)}
+              className="hover:text-blue-600"
+            >
+              About
+            </Link>
+            <span aria-hidden="true" className="text-slate-300">
+              ·
+            </span>
             <Link
               href="/owners"
               tabIndex={mobileOpen ? 0 : -1}

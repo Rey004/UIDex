@@ -34,6 +34,9 @@ interface LibraryMongoDoc {
   pricing: PricingTier;
   license: string | null;
   features: string[];
+  tags?: string[];
+  verified?: boolean;
+  installCommand?: string | null;
   featured: boolean;
   status: LibraryStatus;
   placementTier: PlacementTier;
@@ -62,7 +65,26 @@ interface SubmissionMongoDoc {
   updatedAt: Date;
 }
 
+function deriveTags(doc: LibraryMongoDoc): string[] {
+  const raw =
+    Array.isArray(doc.tags) && doc.tags.length > 0
+      ? doc.tags
+      : [...(doc.categories ?? []), ...(doc.frameworks ?? []), ...(doc.styling ?? [])];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const tag of raw) {
+    const clean = String(tag).trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(clean);
+  }
+  return out;
+}
+
 function serializeLibrary(doc: LibraryMongoDoc): LibraryRecord {
+  const docsUrl = doc.docsUrl ?? null;
   return {
     id: doc._id.toString(),
     slug: doc.slug,
@@ -71,7 +93,8 @@ function serializeLibrary(doc: LibraryMongoDoc): LibraryRecord {
     description: doc.description,
     websiteUrl: doc.websiteUrl,
     normalizedUrl: doc.normalizedUrl,
-    docsUrl: doc.docsUrl ?? null,
+    docsUrl,
+    documentationUrl: docsUrl,
     githubUrl: doc.githubUrl ?? null,
     ogImageUrl: doc.ogImageUrl ?? null,
     twitterImageUrl: doc.twitterImageUrl ?? null,
@@ -89,6 +112,9 @@ function serializeLibrary(doc: LibraryMongoDoc): LibraryRecord {
     pricing: doc.pricing ?? "free",
     license: doc.license ?? null,
     features: doc.features ?? [],
+    tags: deriveTags(doc),
+    verified: doc.verified !== undefined ? Boolean(doc.verified) : true,
+    installCommand: doc.installCommand ?? null,
     featured: Boolean(doc.featured),
     status: doc.status ?? "published",
     placementTier: doc.placementTier ?? "standard",
@@ -190,9 +216,34 @@ export async function queryLibraries(params: LibraryQueryParams) {
           { styling: regex },
           { categories: regex },
           { highlights: regex },
+          { tags: regex },
         ],
       };
     });
+  }
+
+  const tagList = Array.isArray(params.tags)
+    ? params.tags
+    : typeof params.tags === "string"
+      ? params.tags
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean)
+      : [];
+
+  if (tagList.length > 0) {
+    const tagClauses = tagList.map((t) => {
+      const rx = new RegExp(escapeRegex(t), "i");
+      return {
+        $or: [
+          { tags: rx },
+          { frameworks: rx },
+          { styling: rx },
+          { categories: rx },
+        ],
+      };
+    });
+    filter.$and = [...(filter.$and ?? []), ...tagClauses];
   }
 
   if (params.category && params.category !== "all") {
@@ -305,6 +356,26 @@ export async function getLibraryBySlug(
   return doc ? serializeLibrary(doc) : null;
 }
 
+export async function getLibraryByIdentifier(
+  identifier: string
+): Promise<LibraryRecord | null> {
+  const trimmed = identifier.trim();
+  if (!trimmed) return null;
+  const col = await getCollection<LibraryMongoDoc>("libraries");
+  const orClauses: Filter<LibraryMongoDoc>[] = [
+    { slug: trimmed },
+    { slug: trimmed.toLowerCase() },
+  ];
+  if (ObjectId.isValid(trimmed)) {
+    orClauses.push({ _id: new ObjectId(trimmed) });
+  }
+  const doc = await col.findOne({
+    status: "published",
+    $or: orClauses,
+  });
+  return doc ? serializeLibrary(doc) : null;
+}
+
 export async function getSimilarLibraries(
   library: LibraryRecord,
   limit = 3
@@ -413,6 +484,9 @@ export interface CreateLibraryInput {
   pricing: PricingTier;
   license: string | null;
   features: string[];
+  tags?: string[];
+  verified?: boolean;
+  installCommand?: string | null;
   featured: boolean;
   status: LibraryStatus;
   placementTier: PlacementTier;
@@ -458,6 +532,9 @@ export async function createLibrary(
     pricing: input.pricing,
     license: input.license,
     features: input.features,
+    tags: input.tags ?? [],
+    verified: input.verified ?? true,
+    installCommand: input.installCommand ?? null,
     featured: input.featured,
     status: input.status,
     placementTier: input.placementTier,

@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   Bookmark,
+  Coffee,
   Compass,
   Cpu,
   Layers,
@@ -14,33 +15,33 @@ import {
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Learn about uidex's mission to make UI library, design system, and frontend resource discovery calm, structured, and immediate.",
+    "Learn how uidex combines UI libraries, Agent Design Skills (SKILL.md), and a public MCP server into one AI-ready frontend toolkit.",
 };
 
 const PRINCIPLES = [
   {
     icon: Compass,
-    title: "Discovery First",
+    title: "UI Discovery & Comparison",
     description:
-      "Every page is built to help designers and frontend engineers find the right toolkit quickly—without bloated marketing funnels or cluttered ad feeds.",
-  },
-  {
-    icon: Layers,
-    title: "Structured Technical Metadata",
-    description:
-      "Libraries are categorized by discipline, supported frameworks, styling engines, and pricing models so you can compare ecosystems accurately.",
+      "Search component kits, headless primitives, motion engines, and styling tools by real technical traits—and compare stacks side-by-side.",
   },
   {
     icon: Sparkles,
-    title: "Signal-Driven Popularity",
+    title: "Reusable Agent Design Skills",
     description:
-      "Popular rankings reflect genuine community visits and bookmark saves rather than arbitrary editorial scores.",
+      "Browse open SKILL.md instruction packs for dashboards, typography, forms, and accessibility that AI coding agents can apply immediately.",
+  },
+  {
+    icon: Layers,
+    title: "Zero-Setup Public MCP",
+    description:
+      "Connect Cursor, Claude Code, Claude Desktop, or VS Code straight to uidex over Streamable HTTP so your AI tools query live catalog data.",
   },
   {
     icon: ShieldCheck,
     title: "Independent & Owner-Friendly",
     description:
-      "uidex is an independent directory. Library maintainers can request listing updates, metadata corrections, or removal at any time.",
+      "uidex is an independent UI toolkit. Library maintainers can request listing updates, metadata corrections, or removal at any time.",
   },
 ];
 
@@ -75,41 +76,42 @@ export default function AboutPage() {
               About uidex
             </span>
             <h1 className="font-pixel mt-1.5 text-3xl text-slate-950 sm:text-5xl">
-              One digital index for frontend UI craft
+              Your UI discovery toolkit for builders &amp; AI agents
             </h1>
           </div>
         </div>
 
         <p className="mt-5 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
-          Frontend teams spend hours jumping between GitHub repositories, blog
-          lists, and social bookmarks trying to evaluate component kits, motion
-          engines, and icon libraries. uidex brings the world&apos;s best UI
-          resources together in one curated, minimal, searchable directory.
+          uidex evolved beyond a static UI list into a three-layer frontend
+          toolkit: explore structured UI libraries, equip coding agents with
+          reusable <code className="font-mono text-sm">SKILL.md</code> Design
+          Skills, and query everything directly inside Cursor, Claude, or VS
+          Code via UIDEX MCP.
         </p>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           <div className="rounded-2xl border border-blue-200/70 bg-white/85 p-4">
             <span className="font-mono text-[11px] font-semibold text-blue-700 uppercase">
-              Curated Taxonomy
+              01 · UI Libraries
             </span>
             <p className="mt-1 text-sm font-medium text-slate-900">
-              8 disciplines across React, Vue, Svelte, Solid &amp; vanilla JS
+              Compare frameworks, styling engines, and official docs across the ecosystem
             </p>
           </div>
           <div className="rounded-2xl border border-blue-200/70 bg-white/85 p-4">
             <span className="font-mono text-[11px] font-semibold text-blue-700 uppercase">
-              Local-First Bookmarks
+              02 · Design Skills
             </span>
             <p className="mt-1 text-sm font-medium text-slate-900">
-              Save libraries &amp; revisit history with zero mandatory sign-up
+              Open SKILL.md UI/UX rules ready to copy, download, or bundle
             </p>
           </div>
           <div className="rounded-2xl border border-blue-200/70 bg-white/85 p-4">
             <span className="font-mono text-[11px] font-semibold text-blue-700 uppercase">
-              Verified Metadata
+              03 · UIDEX MCP
             </span>
             <p className="mt-1 text-sm font-medium text-slate-900">
-              Official docs, GitHub links, pricing &amp; styling engines
+              Free public Streamable HTTP endpoint built for AI coding workflows
             </p>
           </div>
         </div>
@@ -224,6 +226,15 @@ export default function AboutPage() {
           >
             For Library Owners
           </Link>
+          <a
+            href="https://buymeacoffee.com/revanshu"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-[#0B1220] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:border-blue-500 hover:bg-slate-900"
+          >
+            <Coffee className="h-4 w-4 text-blue-400" aria-hidden="true" />
+            <span>Buy Me a Coffee</span>
+          </a>
         </div>
       </div>
     </div>

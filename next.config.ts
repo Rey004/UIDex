@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  outputFileTracingIncludes: {
+    "/**": ["./content/skills/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {

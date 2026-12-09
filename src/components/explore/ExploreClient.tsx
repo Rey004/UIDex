@@ -9,6 +9,7 @@ import {
   ArrowUpDown,
   PanelLeftClose,
   PanelLeftOpen,
+  GitCompare,
 } from "lucide-react";
 import {
   CATEGORIES,
@@ -18,6 +19,8 @@ import {
   type LibraryRecord,
 } from "@/lib/types/library";
 import { LibraryCard } from "@/components/library/LibraryCard";
+import { CompareLibrariesModal } from "@/components/explore/CompareLibrariesModal";
+import { DirectorySponsorSlots } from "@/components/home/SponsorSlots";
 
 interface ExploreClientProps {
   initialItems: LibraryRecord[];
@@ -68,6 +71,7 @@ export function ExploreClient({
   const [loadingMore, setLoadingMore] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
 
   if (qParam !== prevQParam) {
     setPrevQParam(qParam);
@@ -422,6 +426,16 @@ export function ExploreClient({
           <span className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs font-medium text-slate-800">
             {items.length} / {total} {total === 1 ? "library" : "libraries"}
           </span>
+          {items.length >= 2 && (
+            <button
+              type="button"
+              onClick={() => setCompareOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#0B1220] px-3 py-1.5 font-mono text-xs font-medium text-white transition-colors hover:border-blue-500 hover:bg-slate-900"
+            >
+              <GitCompare className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
+              <span>Compare</span>
+            </button>
+          )}
         </div>
 
         {/* Mobile Search Pill directly synced with Controls popup */}
@@ -459,6 +473,8 @@ export function ExploreClient({
           )}
         </form>
       </div>
+
+      <DirectorySponsorSlots variant="libraries" />
 
       {/* Main Layout: Smoothly Collapsible Sticky Desktop Sidebar + Results Grid */}
       <div className="mt-6 flex flex-col items-start gap-6 lg:flex-row">
@@ -690,6 +706,12 @@ export function ExploreClient({
           </span>
         )}
       </button>
+
+      <CompareLibrariesModal
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        availableLibraries={items}
+      />
     </div>
   );
 }

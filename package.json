@@ -3,14 +3,20 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "tsx scripts/dev-with-sync.ts",
+    "dev:raw": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "seed": "tsx src/lib/db/seed.ts",
-    "ingest": "tsx scripts/ingest.ts"
+    "ingest": "tsx scripts/ingest.ts",
+    "db:sync": "tsx scripts/sync-database.ts",
+    "db:sync:check": "tsx scripts/check-database-sync.ts",
+    "mcp:dev": "tsx scripts/mcp-local.ts",
+    "verify:v2": "tsx scripts/verify-v2.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "cheerio": "^1.2.0",
     "lucide-react": "^1.88.0",
     "mongodb": "^7.10.0",

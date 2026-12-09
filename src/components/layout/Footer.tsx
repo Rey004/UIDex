@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Coffee } from "lucide-react";
 import { BrandLogoMark } from "@/components/layout/BrandLogoMark";
 import { CATEGORIES } from "@/lib/types/library";
 
@@ -16,13 +17,14 @@ export function Footer() {
               <span className="font-pixel text-xl text-slate-950">uidex</span>
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
-              A curated digital index for discovering UI component libraries,
-              design systems, motion engines, icons, and frontend craft.
+              An AI-ready UI discovery toolkit bringing together UI component
+              libraries, reusable Agent Design Skills (SKILL.md), and a public
+              MCP server for modern workflows.
             </p>
             <p className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 text-xs leading-relaxed text-slate-500">
-              uidex is an independent discovery directory. Listings and links
-              do not imply official affiliation, endorsement, or sponsorship
-              with the listed projects.
+              uidex is an independent discovery &amp; AI-tooling platform.
+              Listings and links do not imply official affiliation, endorsement,
+              or sponsorship with referenced projects.
             </p>
           </div>
 
@@ -62,6 +64,16 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/skills" className="hover:text-blue-600">
+                  Design Skills
+                </Link>
+              </li>
+              <li>
+                <Link href="/mcp" className="hover:text-blue-600">
+                  UIDEX MCP
+                </Link>
+              </li>
+              <li>
                 <Link href="/bookmarks" className="hover:text-blue-600">
                   Bookmarks
                 </Link>
@@ -80,6 +92,17 @@ export function Footer() {
                 <Link href="/contact" className="hover:text-blue-600">
                   Contact
                 </Link>
+              </li>
+              <li>
+                <a
+                  href="https://buymeacoffee.com/revanshu"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-medium text-blue-600 hover:text-blue-700"
+                >
+                  <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Buy Me a Coffee</span>
+                </a>
               </li>
             </ul>
           </div>
@@ -124,9 +147,9 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-slate-100 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
-          <p>© 2026 uidex Directory. Independent frontend resource index.</p>
+          <p>© 2026 uidex. Open UI libraries, Design Skills &amp; MCP toolkit.</p>
           <p className="font-mono text-[11px] text-slate-400">
-            Curated metadata · Local-first bookmarks
+            UI Libraries · SKILL.md · Public MCP
           </p>
         </div>
 

@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { CATEGORIES } from "@/lib/types/library";
+import { SKILL_CATEGORIES } from "@/lib/types/skill";
 
 const categorySlugSet = new Set(CATEGORIES.map((c) => c.slug));
+const skillCategorySlugSet = new Set(SKILL_CATEGORIES.map((c) => c.slug));
 
 const optionalHttpUrl = z
   .union([
@@ -77,6 +79,16 @@ export const libraryInputSchema = z.object({
     .max(8)
     .optional()
     .default([]),
+  tags: z
+    .array(z.string().trim().min(1).max(40))
+    .max(16)
+    .optional()
+    .default([]),
+  verified: z.boolean().optional().default(true),
+  installCommand: z
+    .union([z.literal(""), z.null(), z.string().trim().max(240)])
+    .optional()
+    .transform((val) => (val ? val : null)),
   featured: z.boolean().optional().default(false),
   status: z.enum(["published", "draft", "archived"]).optional().default("published"),
   placementTier: z
@@ -122,4 +134,45 @@ export const submissionSchema = z.object({
 
 export const bookmarkTelemetrySchema = z.object({
   action: z.enum(["add", "remove"]),
+});
+
+export const skillInputSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  slug: z
+    .string()
+    .trim()
+    .min(2)
+    .max(80)
+    .regex(/^[a-z0-9-]+$/),
+  description: z.string().trim().min(10).max(500),
+  whenToUse: z.string().trim().min(10).max(500),
+  category: z
+    .string()
+    .trim()
+    .refine((val) => skillCategorySlugSet.has(val), "Invalid skill category"),
+  tags: z.array(z.string().trim().min(1).max(40)).min(1).max(12),
+  instructions: z.string().trim().min(50).max(30000),
+  references: z
+    .array(
+      z.object({
+        filename: z.string().trim().min(3).max(80),
+        title: z.string().trim().min(2).max(100),
+        content: z.string().trim().min(20).max(20000),
+      })
+    )
+    .optional()
+    .default([]),
+  author: z.string().trim().min(2).max(80).default("uidex Curators"),
+  version: z.string().trim().min(1).max(24).default("1.0.0"),
+  compatibility: z.array(z.string().trim().min(1).max(40)).min(1).max(10),
+  sourceUrl: optionalHttpUrl,
+  license: z.string().trim().min(1).max(40).default("MIT"),
+  status: z.enum(["published", "draft"]).default("published"),
+});
+
+export const compareLibrariesQuerySchema = z.object({
+  slugs: z
+    .array(z.string().trim().min(1).max(80))
+    .min(1, "Provide at least 1 library slug or identifier")
+    .max(5, "Compare up to 5 libraries at a time"),
 });

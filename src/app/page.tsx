@@ -2,12 +2,52 @@ import React, { Suspense } from "react";
 import Link from "next/link";
 import { cacheLife, cacheTag } from "next/cache";
 import { ArrowRight, Flame, Gem, Clock } from "lucide-react";
-import { getHomepageDiscoveryData } from "@/lib/db/libraries";
+import { getHomepageDiscoveryData } from "@/lib/services/library.service";
+import { queryPublishedSkills } from "@/lib/services/skill.service";
+import type { LibraryRecord } from "@/lib/types/library";
+import type { DesignSkillRecord } from "@/lib/types/skill";
 import { HeroSearchBar } from "@/components/home/HeroSearchBar";
+import { HeroSubheading } from "@/components/home/HeroSubheading";
 import { DigitalPlanet } from "@/components/home/DigitalPlanet";
 import { HeroSideHalftone } from "@/components/home/HeroSideHalftone";
-import { MobileLibrarySwiper } from "@/components/home/MobileLibrarySwiper";
+import {
+  MobileLibrarySwiper,
+  MobileMixedResourceSwiper,
+  type MixedResourceItem,
+} from "@/components/home/MobileLibrarySwiper";
+import {
+  HeroSponsorSlot,
+  HomepageSponsorSlots,
+} from "@/components/home/SponsorSlots";
+import {
+  ExploreDualSplitSection,
+  HomeMcpFeatureSection,
+} from "@/components/home/HomeExploreAndMcpShowcase";
 import { RecentlyViewedStrip } from "@/components/library/RecentlyViewedStrip";
+
+function interleaveResources(
+  libs: LibraryRecord[],
+  skills: DesignSkillRecord[],
+  maxTotal = 6
+): MixedResourceItem[] {
+  const out: MixedResourceItem[] = [];
+  const libSlice = libs.slice(0, 4);
+  const skillSlice = skills.slice(0, 2);
+  let li = 0;
+  let si = 0;
+
+  while (out.length < maxTotal && (li < libSlice.length || si < skillSlice.length)) {
+    if (li < libSlice.length) {
+      const lib = libSlice[li++];
+      out.push({ id: `lib-${lib.id}`, kind: "library", library: lib });
+    }
+    if (out.length < maxTotal && si < skillSlice.length) {
+      const skill = skillSlice[si++];
+      out.push({ id: `skill-${skill.id}`, kind: "skill", skill });
+    }
+  }
+  return out;
+}
 
 async function getCachedHomepageData() {
   "use cache";
@@ -23,14 +63,25 @@ async function getCachedHomepageData() {
   }
 }
 
+async function getCachedHomepageSkills() {
+  "use cache";
+  cacheTag("skills");
+  cacheLife("minutes");
+  const res = await queryPublishedSkills({ limit: 8 });
+  return res.items;
+}
+
 async function HomepageContent() {
-  const { underrated, popular, recent, categories, totalCount } =
-    await getCachedHomepageData();
+  const [{ underrated, popular, recent, categories, totalCount }, skills] =
+    await Promise.all([getCachedHomepageData(), getCachedHomepageSkills()]);
+
+  const underratedMixed = interleaveResources(underrated, skills.slice(0, 2), 6);
+  const popularMixed = interleaveResources(popular, skills.slice(2, 4), 6);
 
   return (
     <>
       {/* Hero Section */}
-      <section className="bg-atlas-grid relative flex min-h-[95svh] flex-col overflow-hidden pt-32 pb-0 sm:pt-36 md:block md:min-h-0 md:pt-40 md:pb-0">
+      <section className="bg-atlas-grid relative flex min-h-[95svh] flex-col overflow-hidden pb-0 md:block md:min-h-0 md:pb-0">
         {/* Edge-anchored blue ambient glows matching globe rim */}
         <div
           aria-hidden="true"
@@ -42,10 +93,10 @@ async function HomepageContent() {
         />
         <HeroSideHalftone />
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between px-4 md:block md:px-6">
-          <div className="my-auto pt-4 pb-2 md:my-0 md:pt-0 md:pb-0">
+          <div className="my-auto pt-32 pb-4 sm:pt-36 md:my-0 md:pt-40 md:pb-2">
             <div className="mx-auto max-w-3xl text-center">
               <h1 className="font-pixel block text-[42px] leading-[1.06] tracking-tight text-slate-950 sm:text-6xl md:text-[66px]">
-                Every UI library,
+                UI libraries &amp; skills,
                 <span
                   aria-hidden="true"
                   className="ml-2 inline-flex align-top"
@@ -54,13 +105,10 @@ async function HomepageContent() {
                   <span className="mt-2 -ml-0.5 inline-block h-1.5 w-1.5 rounded-[2px] bg-slate-900" />
                 </span>
                 <br />
-                <span className="text-blue-600">indexed in one place</span>
+                <span className="text-blue-600">built for humans &amp; AI</span>
               </h1>
 
-              <p className="mx-auto mt-3.5 max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base">
-                Browse curated component kits, headless primitives, motion
-                engines, and icon systems built for modern teams.
-              </p>
+              <HeroSubheading />
             </div>
 
             <div className="mt-7">
@@ -68,8 +116,11 @@ async function HomepageContent() {
             </div>
           </div>
 
-          {/* Signature Digital Planet Visual */}
-          <DigitalPlanet totalCount={totalCount} />
+          {/* Slot container overlapping the top of the Digital Planet */}
+          <div className="relative">
+            <HeroSponsorSlot />
+            <DigitalPlanet totalCount={totalCount} />
+          </div>
         </div>
       </section>
 
@@ -124,8 +175,8 @@ async function HomepageContent() {
         </div>
       </section>
 
-      {/* Underrated Libraries */}
-      {underrated.length > 0 && (
+      {/* Underrated Resources (Mixed Libraries + Design Skills) */}
+      {underratedMixed.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
           <div className="mb-5 flex items-end justify-between gap-3 sm:mb-6">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -134,10 +185,10 @@ async function HomepageContent() {
               </span>
               <div className="min-w-0">
                 <h2 className="font-pixel text-xl text-slate-950 sm:text-3xl">
-                  Underrated Libraries
+                  Underrated Resources
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Hidden gems and rising toolkits worth exploring
+                  Hidden gems across UI libraries and Design Skills worth exploring
                 </p>
               </div>
             </div>
@@ -150,15 +201,15 @@ async function HomepageContent() {
             </Link>
           </div>
 
-          <MobileLibrarySwiper
-            libraries={underrated}
-            label="Underrated Libraries"
+          <MobileMixedResourceSwiper
+            items={underratedMixed}
+            label="Underrated Resources"
           />
         </section>
       )}
 
-      {/* Popular Resources */}
-      {popular.length > 0 && (
+      {/* Popular Resources (Mixed Libraries + Design Skills) */}
+      {popularMixed.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
           <div className="mb-5 flex items-end justify-between gap-3 sm:mb-6">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -170,7 +221,7 @@ async function HomepageContent() {
                   Popular Resources
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Ranked by real developer visits and bookmark saves
+                  Top UI libraries &amp; Design Skills ranked for modern workflows
                 </p>
               </div>
             </div>
@@ -183,14 +234,29 @@ async function HomepageContent() {
             </Link>
           </div>
 
-          <MobileLibrarySwiper
-            libraries={popular}
+          <MobileMixedResourceSwiper
+            items={popularMixed}
             label="Popular Resources"
           />
         </section>
       )}
 
-      {/* Recently Added */}
+      {/* 50/50 Split: Explore Libraries | Explore Skills */}
+      <ExploreDualSplitSection
+        libraryCount={totalCount}
+        skillCount={skills.length}
+      />
+
+      {/* Creative MCP Feature Showcase */}
+      <HomeMcpFeatureSection />
+
+      {/* Sponsored Slots Showcase */}
+      <HomepageSponsorSlots />
+
+      {/* Locally Stored Recently Viewed */}
+      <RecentlyViewedStrip />
+
+      {/* Recently Added (placed right above Submit a Library) */}
       {recent.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
           <div className="mb-5 flex items-end justify-between gap-3 sm:mb-6">
@@ -222,9 +288,6 @@ async function HomepageContent() {
           />
         </section>
       )}
-
-      {/* Locally Stored Recently Viewed */}
-      <RecentlyViewedStrip />
 
       {/* Dark-Theme Creative Bottom Callout */}
       <section className="mx-auto max-w-6xl px-4 pt-4 pb-16 sm:px-6">

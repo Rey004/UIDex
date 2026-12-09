@@ -8,27 +8,26 @@ import {
   BookOpen,
   CheckCircle2,
   ExternalLink,
-  Eye,
-  Bookmark,
   ShieldAlert,
 } from "lucide-react";
 import {
-  getAllPublishedSlugs,
-  getLibraryBySlug,
-  getSimilarLibraries,
-} from "@/lib/db/libraries";
+  getAllPublishedLibrarySlugs,
+  getPublishedLibraryBySlug,
+  getSimilarPublishedLibraries,
+} from "@/lib/services/library.service";
 import { getCategoryMeta, getPricingLabel } from "@/lib/types/library"; 
 import { LibraryCover } from "@/components/library/LibraryCover";
 import { LibraryLogoBadge } from "@/components/library/LibraryLogoBadge";
 import { LibraryCard } from "@/components/library/LibraryCard";
 import { LibraryDetailActions } from "@/components/library/LibraryDetailActions";
+import { LibraryQuickStart } from "@/components/library/LibraryQuickStart";
 
 export async function generateStaticParams() {
   if (!process.env.MONGODB_URI) {
     return [{ slug: "shadcn-ui" }];
   }
   try {
-    const slugs = await getAllPublishedSlugs();
+    const slugs = await getAllPublishedLibrarySlugs();
     return slugs.length > 0
       ? slugs.map((slug) => ({ slug }))
       : [{ slug: "shadcn-ui" }];
@@ -43,7 +42,7 @@ async function getCachedLibrary(slug: string) {
   cacheLife("minutes");
   if (!process.env.MONGODB_URI) return null;
   try {
-    return await getLibraryBySlug(slug);
+    return await getPublishedLibraryBySlug(slug);
   } catch {
     return null;
   }
@@ -55,9 +54,9 @@ async function getCachedSimilar(slug: string) {
   cacheLife("minutes");
   if (!process.env.MONGODB_URI) return [];
   try {
-    const lib = await getLibraryBySlug(slug);
+    const lib = await getPublishedLibraryBySlug(slug);
     if (!lib) return [];
-    return await getSimilarLibraries(lib, 3);
+    return await getSimilarPublishedLibraries(lib, 3);
   } catch {
     return [];
   }
@@ -314,36 +313,27 @@ async function LibraryDetailContent({
               </dd>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 border-t border-slate-100 pt-4">
-              <div>
-                <dt className="font-mono text-xs text-slate-500 uppercase">
-                  Pricing &amp; License
-                </dt>
-                <dd className="mt-1 font-medium text-slate-900">
-                  {getPricingLabel(library.pricing)}
-                  {library.license ? ` · ${library.license}` : ""}
-                </dd>
-              </div>
-
-              <div>
-                <dt className="font-mono text-xs text-slate-500 uppercase">
-                  Community Signals
-                </dt>
-                <dd className="mt-1 flex items-center gap-3 font-mono text-xs text-slate-700">
-                  <span className="inline-flex items-center gap-1">
-                    <Eye className="h-3.5 w-3.5 text-slate-400" />
-                    {library.views}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Bookmark className="h-3.5 w-3.5 text-blue-600" />
-                    {library.bookmarksCount}
-                  </span>
-                </dd>
-              </div>
+            <div className="border-t border-slate-100 pt-4">
+              <dt className="font-mono text-xs text-slate-500 uppercase">
+                Pricing &amp; License
+              </dt>
+              <dd className="mt-1 font-medium text-slate-900">
+                {getPricingLabel(library.pricing)}
+                {library.license ? ` · ${library.license}` : ""}
+              </dd>
             </div>
           </dl>
         </aside>
       </div>
+
+      <LibraryQuickStart
+        name={library.name}
+        installCommand={library.installCommand}
+        docsUrl={library.docsUrl}
+        websiteUrl={library.websiteUrl}
+        frameworks={library.frameworks}
+        isInspiration={library.categories.includes("inspirations")}
+      />
 
       {/* Subtle Owner Support Notice */}
       <div className="mt-8 flex flex-col items-start justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-5 py-4 text-xs text-slate-600 sm:flex-row sm:items-center">

@@ -4,7 +4,7 @@ import {
 } from "@/lib/og/render-meta-image";
 
 export const alt =
-  "uidex — Every UI library, indexed in one place. Curated UI directory.";
+  "uidex — UI libraries, Design Skills, and public MCP toolkit for builders & AI agents.";
 export const size = META_IMAGE_SIZE;
 export const contentType = "image/png";
 

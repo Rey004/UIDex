@@ -265,7 +265,7 @@ export function DigitalPlanet({ totalCount }: { totalCount: number }) {
           ny: 0,
         };
       }}
-      className="relative z-10 mx-auto -mt-4 h-[270px] w-full max-w-6xl overflow-hidden sm:-mt-4 sm:h-[350px]"
+      className="relative z-10 mx-auto mt-0 h-[270px] w-full max-w-6xl overflow-hidden sm:h-[350px]"
     >
       <canvas
         ref={canvasRef}

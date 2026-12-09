@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse, connection } from "next/server";
-import { getLibrariesBySlugs, queryLibraries } from "@/lib/db/libraries";
+import {
+  getPublishedLibrariesBySlugs,
+  searchPublishedLibraries,
+} from "@/lib/services/library.service";
 
 export async function GET(request: NextRequest) {
   await connection();
@@ -12,7 +15,7 @@ export async function GET(request: NextRequest) {
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
-      const items = await getLibrariesBySlugs(slugs);
+      const items = await getPublishedLibrariesBySlugs(slugs);
       return NextResponse.json({ items });
     }
 
@@ -23,14 +26,15 @@ export async function GET(request: NextRequest) {
         : "recent";
 
     const page = Number.parseInt(sp.get("page") ?? "1", 10) || 1;
-    const limit = Number.parseInt(sp.get("limit") ?? "24", 10) || 24;
+    const limit = Number.parseInt(sp.get("limit") ?? "30", 10) || 30;
 
-    const result = await queryLibraries({
+    const result = await searchPublishedLibraries({
       q: sp.get("q") ?? undefined,
       category: sp.get("category") ?? undefined,
       framework: sp.get("framework") ?? undefined,
       styling: sp.get("styling") ?? undefined,
       pricing: sp.get("pricing") ?? undefined,
+      tags: sp.get("tags") ?? undefined,
       sort,
       page,
       limit,

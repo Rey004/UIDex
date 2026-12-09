@@ -1,0 +1,10 @@
+name = "uidex-mcp-edge"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+# Free-tier Cloudflare Workers edge proxy forwarding Streamable HTTP MCP traffic
+# to your UIDEX Next.js backend (/api/mcp).
+# Set UIDEX_ORIGIN in Cloudflare dashboard or wrangler.toml before deploying:
+# [vars]
+# UIDEX_ORIGIN = "https://your-uidex-domain.vercel.app"
+
