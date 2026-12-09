@@ -40,7 +40,13 @@ function buildHalftoneNodes(): HalftoneNode[] {
   return nodes;
 }
 
-export function DigitalPlanet({ totalCount }: { totalCount: number }) {
+export function DigitalPlanet({
+  totalCount,
+  skillCount = 0,
+}: {
+  totalCount: number;
+  skillCount?: number;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef<{
@@ -281,14 +287,14 @@ export function DigitalPlanet({ totalCount }: { totalCount: number }) {
       />
 
       {/* Subtle status pill */}
-      <div className="absolute bottom-3 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-2 rounded-xl border border-slate-800/90 bg-[#0B1220] px-3 py-1 text-white shadow-sm">
-        <span className="h-2 w-2 rounded-[2px] bg-blue-500" />
-        <span className="font-mono text-[11px] font-medium text-slate-200">
+      <div className="absolute bottom-3 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-2 rounded-xl border border-slate-800/90 bg-[#0B1220] px-3 py-1 whitespace-nowrap text-white shadow-sm">
+        <span className="h-2 w-2 shrink-0 rounded-[2px] bg-blue-500" />
+        <span className="hidden font-mono text-[11px] font-medium text-slate-200 sm:inline">
           {hoveredSector}
         </span>
-        <span className="text-slate-600">·</span>
+        <span className="hidden text-slate-600 sm:inline">·</span>
         <span className="font-mono text-[11px] text-blue-400">
-          {totalCount} indexed
+          {totalCount} libraries · {skillCount} skills
         </span>
       </div>
     </div>

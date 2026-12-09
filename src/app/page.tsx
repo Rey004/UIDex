@@ -68,12 +68,15 @@ async function getCachedHomepageSkills() {
   cacheTag("skills");
   cacheLife("minutes");
   const res = await queryPublishedSkills({ limit: 8 });
-  return res.items;
+  return { items: res.items, total: res.total };
 }
 
 async function HomepageContent() {
-  const [{ underrated, popular, recent, categories, totalCount }, skills] =
+  const [{ underrated, popular, recent, categories, totalCount }, skillsData] =
     await Promise.all([getCachedHomepageData(), getCachedHomepageSkills()]);
+
+  const skills = skillsData.items;
+  const skillTotal = skillsData.total;
 
   const underratedMixed = interleaveResources(underrated, skills.slice(0, 2), 6);
   const popularMixed = interleaveResources(popular, skills.slice(2, 4), 6);
@@ -119,7 +122,7 @@ async function HomepageContent() {
           {/* Slot container overlapping the top of the Digital Planet */}
           <div className="relative">
             <HeroSponsorSlot />
-            <DigitalPlanet totalCount={totalCount} />
+            <DigitalPlanet totalCount={totalCount} skillCount={skillTotal} />
           </div>
         </div>
       </section>
@@ -244,7 +247,7 @@ async function HomepageContent() {
       {/* 50/50 Split: Explore Libraries | Explore Skills */}
       <ExploreDualSplitSection
         libraryCount={totalCount}
-        skillCount={skills.length}
+        skillCount={skillTotal}
       />
 
       {/* Creative MCP Feature Showcase */}
